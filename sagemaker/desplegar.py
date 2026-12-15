@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 import sagemaker
+from sagemaker import image_uris
 from sagemaker.deserializers import JSONDeserializer
 from sagemaker.serializers import JSONSerializer
-from sagemaker.serverless import ServerlessInferenceConfig
 from sagemaker.sklearn.estimator import SKLearn
 
 rol = sys.argv[1]
@@ -25,12 +25,20 @@ datos_s3 = sesion.upload_data("datos/ventas_carniceria.csv", bucket=bucket,
                               key_prefix="copiloto-carnicero/datos")
 print("Datos en:", datos_s3)
 
+# Instancias con cuota disponible en la cuenta (plan gratuito)
+INSTANCIA_TRAIN = "ml.g5.2xlarge"
+INSTANCIA_ENDPOINT = "ml.c7i.large"
+# La imagen de scikit-learn es de CPU; se fija para poder usarla en cualquier instancia
+imagen = image_uris.retrieve("sklearn", sesion.boto_region_name, version="1.2-1",
+                             py_version="py3", instance_type="ml.m5.large")
+
 # 2. Entrenamiento (training job)
 estimador = SKLearn(
-    entry_point="train.py",
+    image_uri=imagen,
     framework_version="1.2-1",
     py_version="py3",
-    instance_type="ml.m5.large",
+    entry_point="train.py",
+    instance_type=INSTANCIA_TRAIN,
     instance_count=1,
     role=rol,
     base_job_name="copiloto-carnicero",
@@ -38,9 +46,10 @@ estimador = SKLearn(
 )
 estimador.fit({"train": datos_s3})
 
-# 3. Endpoint serverless
+# 3. Endpoint en tiempo real
 predictor = estimador.deploy(
-    serverless_inference_config=ServerlessInferenceConfig(memory_size_in_mb=2048, max_concurrency=2),
+    initial_instance_count=1,
+    instance_type=INSTANCIA_ENDPOINT,
     endpoint_name="copiloto-carnicero",
     serializer=JSONSerializer(),
     deserializer=JSONDeserializer(),
