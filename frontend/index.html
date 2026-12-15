@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copiloto Carnicero</title>
+<style>
+  :root { --rojo:#b3261e; --crema:#fbf7f2; --tinta:#2b2118; --gris:#7a6e64; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--crema); color:var(--tinta); }
+  header { background:var(--rojo); color:#fff; padding:24px 20px; text-align:center; }
+  header h1 { margin:0; font-size:28px; }
+  header p { margin:6px 0 0; opacity:.9; }
+  main { max-width:760px; margin:24px auto; padding:0 16px; }
+  .tarjeta { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.06); margin-bottom:18px; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input[type=date] { font-size:16px; padding:10px; border:1px solid #ddd; border-radius:8px; }
+  button { font-size:16px; padding:11px 18px; border:0; border-radius:8px; background:var(--rojo); color:#fff; cursor:pointer; font-weight:600; }
+  button:disabled { opacity:.6; cursor:wait; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:9px 6px; text-align:left; border-bottom:1px solid #eee; }
+  th { color:var(--gris); font-weight:600; font-size:14px; }
+  .sube { color:var(--rojo); font-weight:700; }
+  .reco { white-space:pre-wrap; line-height:1.55; }
+  .etiqueta { font-size:13px; color:var(--gris); text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px; }
+  footer { text-align:center; color:var(--gris); font-size:13px; padding:20px; }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🥩 Copiloto Carnicero</h1>
+  <p>Cuánto pedir mañana, explicado en palabras sencillas</p>
+</header>
+<main>
+  <div class="tarjeta">
+    <p class="etiqueta">¿Para qué día quieres planear?</p>
+    <div class="fila">
+      <input type="date" id="fecha">
+      <button id="btn" onclick="consultar()">Ver recomendación</button>
+    </div>
+  </div>
+
+  <div id="resultado" class="oculto">
+    <div class="tarjeta">
+      <p class="etiqueta">Recomendación del copiloto (Amazon Bedrock)</p>
+      <div id="reco" class="reco"></div>
+    </div>
+    <div class="tarjeta">
+      <p class="etiqueta">Predicción del modelo (Amazon SageMaker)</p>
+      <table>
+        <thead><tr><th>Producto</th><th>Kg estimados</th><th>Martes normal</th><th>Diferencia</th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<footer>Hackathon AWS · Fernando Becerril · SageMaker + Bedrock + Lambda</footer>
+
+<script>
+  // Pega aquí la Function URL de tu Lambda
+  const API_URL = "PEGA_AQUI_TU_FUNCTION_URL";
+
+  const manana = new Date(Date.now() + 86400000);
+  document.getElementById("fecha").value = manana.toISOString().slice(0, 10);
+
+  async function consultar() {
+    const btn = document.getElementById("btn");
+    btn.disabled = true; btn.textContent = "Pensando...";
+    try {
+      const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fecha: document.getElementById("fecha").value })
+      });
+      const datos = await r.json();
+      if (!r.ok) throw new Error(datos.error || "Error");
+      document.getElementById("reco").textContent = datos.recomendacion;
+      document.getElementById("tabla").innerHTML = datos.predicciones.map(p => {
+        const dif = Math.round((p.kg_estimados / p.kg_dia_normal - 1) * 100);
+        return `<tr><td>${p.producto}</td><td><b>${p.kg_estimados} kg</b></td>
+                <td>${p.kg_dia_normal} kg</td><td class="${dif > 0 ? "sube" : ""}">${dif > 0 ? "+" : ""}${dif}%</td></tr>`;
+      }).join("");
+      document.getElementById("resultado").classList.remove("oculto");
+    } catch (e) {
+      alert("No se pudo consultar: " + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "Ver recomendación";
+    }
+  }
+</script>
+</body>
+</html>
