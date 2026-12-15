@@ -5,6 +5,7 @@ Lambda del Copiloto Carnicero.
 3) Le pasa los números a Bedrock para convertirlos en una recomendación clara.
 """
 import json
+import math
 import os
 from datetime import date, timedelta, datetime, timezone
 
@@ -16,7 +17,7 @@ MODEL_ID = os.environ["BEDROCK_MODEL_ID"]
 sm = boto3.client("sagemaker-runtime")
 bedrock = boto3.client("bedrock-runtime")
 
-# kg de un martes normal (para comparar)
+# kg de un día normal (base del modelo, para comparar)
 PRODUCTOS = {
     "Bistec de res": 18, "Arrachera": 8, "Costilla de cerdo": 10,
     "Carne molida": 12, "Pechuga de pollo": 15, "Chorizo": 6,
@@ -51,7 +52,9 @@ def predecir(d):
                            Accept="application/json",
                            Body=json.dumps({"instancias": instancias}))
     kg = json.loads(r["Body"].read())["predicciones"]
-    return v, [{"producto": p, "kg_estimados": k, "kg_dia_normal": PRODUCTOS[p]}
+    # La meta se calcula aquí (no en el LLM): predicción + 10% de margen, redondeada hacia arriba
+    return v, [{"producto": p, "kg_estimados": k, "kg_dia_normal": PRODUCTOS[p],
+                "kg_meta": math.ceil(k * 1.10)}
                for p, k in zip(PRODUCTOS, kg)]
 
 
@@ -59,17 +62,18 @@ def recomendar(d, v, tabla):
     contexto = (
         f"Fecha: {DIAS[d.weekday()]} {d.isoformat()}. "
         f"Quincena: {'sí' if v['es_quincena'] else 'no'}. Festivo: {'sí' if v['es_festivo'] else 'no'}.\n"
-        + "\n".join(f"- {t['producto']}: se estiman {t['kg_estimados']} kg (un martes normal: {t['kg_dia_normal']} kg)"
-                    for t in tabla)
+        + "\n".join(f"- {t['producto']}: se estiman {t['kg_estimados']} kg (día normal: {t['kg_dia_normal']} kg). "
+                    f"META: {t['kg_meta']} kg" for t in tabla)
     )
     instrucciones = (
         "Eres el copiloto de una distribuidora de carne familiar en México que compra y procesa "
         "su propia carne. Un modelo predijo cuántos kg se venderán de cada producto. Convierte esos "
         "números en la meta de producción del día para el dueño, que no sabe de tecnología. "
         "Responde en español sencillo, máximo 120 palabras:\n"
-        "1) Una frase de cómo viene el día (tranquilo, normal o fuerte) y por qué.\n"
-        "2) Meta: cuántos kg tener listos de cada producto (redondea hacia arriba y agrega 10% de margen).\n"
-        "3) Un consejo práctico (cuánto personal, qué procesar desde el día anterior o qué ofrecer).\n"
+        "1) Una frase de cómo viene el día (tranquilo, normal o fuerte) comparado con un día normal, y por qué.\n"
+        "2) 'Meta de producción:' y la lista de cada producto con su META en kg, copiada tal cual (ya incluye 10% de margen). No hagas cuentas.\n"
+        "3) Un consejo práctico acorde al día: si es fuerte, reforzar personal y procesar desde el día anterior; "
+        "si es tranquilo, no preparar de más y aprovechar para tareas pendientes.\n"
         "No inventes productos ni cifras distintas a las que te doy."
     )
     r = bedrock.converse(
