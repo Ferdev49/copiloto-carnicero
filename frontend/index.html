@@ -49,7 +49,7 @@
     <div class="tarjeta">
       <p class="etiqueta">Predicción del modelo (Amazon SageMaker)</p>
       <table>
-        <thead><tr><th>Producto</th><th>Kg estimados</th><th>Martes normal</th><th>Diferencia</th></tr></thead>
+        <thead><tr><th>Producto</th><th>Kg estimados</th><th>Meta (+10%)</th><th>Día normal</th><th>Diferencia</th></tr></thead>
         <tbody id="tabla"></tbody>
       </table>
     </div>
@@ -78,7 +78,7 @@
       document.getElementById("reco").textContent = datos.recomendacion;
       document.getElementById("tabla").innerHTML = datos.predicciones.map(p => {
         const dif = Math.round((p.kg_estimados / p.kg_dia_normal - 1) * 100);
-        return `<tr><td>${p.producto}</td><td><b>${p.kg_estimados} kg</b></td>
+        return `<tr><td>${p.producto}</td><td>${p.kg_estimados} kg</td><td><b>${p.kg_meta} kg</b></td>
                 <td>${p.kg_dia_normal} kg</td><td class="${dif > 0 ? "sube" : ""}">${dif > 0 ? "+" : ""}${dif}%</td></tr>`;
       }).join("");
       document.getElementById("resultado").classList.remove("oculto");
