@@ -75,7 +75,7 @@
       });
       const datos = await r.json();
       if (!r.ok) throw new Error(datos.error || "Error");
-      document.getElementById("reco").textContent = datos.recomendacion;
+      document.getElementById("reco").textContent = datos.recomendacion.replace(/\*\*/g, "");
       document.getElementById("tabla").innerHTML = datos.predicciones.map(p => {
         const dif = Math.round((p.kg_estimados / p.kg_dia_normal - 1) * 100);
         return `<tr><td>${p.producto}</td><td>${p.kg_estimados} kg</td><td><b>${p.kg_meta} kg</b></td>
