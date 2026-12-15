@@ -24,8 +24,9 @@ Este proyecto nace de la distribuidora de carne de mi familia en el Estado de M�
 ## La solución
 
 1. **Amazon SageMaker** entrena un modelo (Gradient Boosting) con 2 años de ventas diarias y predice cuántos kg de cada producto se venderán en una fecha.
-2. **Amazon Bedrock** toma esos números y los convierte en una recomendación en español sencillo: cómo viene el día, la meta de kilos a tener listos por producto (con 10% de margen) y un consejo práctico.
-3. El dueño solo elige la fecha en una página web y lee la recomendación.
+2. La Lambda calcula la **meta** de cada producto (predicción + 10% de margen, en código para que las cifras sean exactas).
+3. **Amazon Bedrock** toma esos números y los convierte en una recomendación en español sencillo: cómo viene el día, la meta de kilos a tener listos por producto (con 10% de margen) y un consejo práctico.
+4. El dueño solo elige la fecha en una página web y lee la recomendación.
 
 ## Arquitectura
 
