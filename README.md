@@ -3,6 +3,8 @@
 **Hackathon AWS · Reto 1: Copilotos inteligentes**
 Autor: Fernando Becerril Padilla ([@Ferdev49](https://github.com/Ferdev49))
 
+**Demo en línea:** http://copiloto-carnicero-web-153079315768.s3-website.us-east-2.amazonaws.com
+
 > Convierte una predicción de ventas en una instrucción que cualquier carnicero puede seguir:
 > *"Mañana es Nochebuena: pide 40 kg de arrachera, no 8."*
 
@@ -43,9 +45,9 @@ flowchart LR
 |---|---|
 | Amazon S3 | Datos de entrenamiento, modelo y página web |
 | Amazon SageMaker | Training job (contenedor SKLearn) + endpoint en tiempo real (`ml.c7i.large`) |
-| Amazon Bedrock | Convierte la predicción en una recomendación (API Converse) |
+| Amazon Bedrock | Amazon Nova Lite convierte la predicción en una recomendación (API Converse) |
 | AWS Lambda | Une todo: arma las variables, llama a SageMaker y a Bedrock (Function URL) |
-| IAM | Rol de Lambda con mínimo privilegio (solo invocar el endpoint y el modelo) |
+| IAM | Política inline que permite invocar solo el endpoint `copiloto-carnicero` y el modelo Nova Lite |
 | CloudWatch | Logs del entrenamiento (MAE) y de la Lambda |
 
 ## El modelo
