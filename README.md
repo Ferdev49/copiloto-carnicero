@@ -31,7 +31,7 @@ Este proyecto nace de la carnicería de mi familia en el Estado de México, dond
 flowchart LR
     U[Dueño de la carnicería] -->|elige fecha| W[Página web<br/>S3]
     W -->|POST fecha| L[AWS Lambda<br/>Python]
-    L -->|variables de la fecha| S[SageMaker<br/>endpoint serverless]
+    L -->|variables de la fecha| S[SageMaker<br/>endpoint]
     S -->|kg por producto| L
     L -->|predicción + instrucciones| B[Amazon Bedrock]
     B -->|recomendación clara| L
@@ -42,7 +42,7 @@ flowchart LR
 | Servicio | Para qué |
 |---|---|
 | Amazon S3 | Datos de entrenamiento, modelo y página web |
-| Amazon SageMaker | Training job (contenedor SKLearn) + endpoint **serverless** (solo cobra cuando se usa) |
+| Amazon SageMaker | Training job (contenedor SKLearn) + endpoint en tiempo real (`ml.c7i.large`) |
 | Amazon Bedrock | Convierte la predicción en una recomendación (API Converse) |
 | AWS Lambda | Une todo: arma las variables, llama a SageMaker y a Bedrock (Function URL) |
 | IAM | Rol de Lambda con mínimo privilegio (solo invocar el endpoint y el modelo) |
@@ -70,7 +70,7 @@ frontend/
 
 ## Cómo desplegarlo
 
-1. **SageMaker:** sube los 3 archivos de `sagemaker/` a un notebook de SageMaker y ejecuta `copiloto_carnicero.ipynb`. Crea el endpoint `copiloto-carnicero`.
+1. **SageMaker:** desde CloudShell, en `sagemaker/`, ejecuta `python3 desplegar.py <ARN_ROL_SAGEMAKER>` (o usa el notebook `copiloto_carnicero.ipynb`). Entrena y crea el endpoint `copiloto-carnicero`.
 2. **Lambda** (Python 3.12, timeout 60 s):
    - Pega `lambda/lambda_function.py`.
    - Variables de entorno: `SAGEMAKER_ENDPOINT=copiloto-carnicero` y `BEDROCK_MODEL_ID=<id del modelo>`.
@@ -80,7 +80,7 @@ frontend/
 
 ## Costos y limpieza
 
-- El endpoint es **serverless**: sin tráfico no cobra por hora.
+- El endpoint `ml.c7i.large` cobra por hora: bórralo al terminar la evaluación.
 - El training job dura unos minutos en `ml.m5.large`.
 - Para borrar todo: `predictor.delete_endpoint()`, eliminar la Lambda y vaciar los buckets.
 
