@@ -63,12 +63,13 @@ def recomendar(d, v, tabla):
                     for t in tabla)
     )
     instrucciones = (
-        "Eres el copiloto de una carnicería de barrio en México. Un modelo predijo cuántos kg "
-        "se venderán de cada producto. Convierte esos números en una recomendación para el dueño, "
-        "que no sabe de tecnología. Responde en español sencillo, máximo 120 palabras:\n"
+        "Eres el copiloto de una distribuidora de carne familiar en México que compra y procesa "
+        "su propia carne. Un modelo predijo cuántos kg se venderán de cada producto. Convierte esos "
+        "números en la meta de producción del día para el dueño, que no sabe de tecnología. "
+        "Responde en español sencillo, máximo 120 palabras:\n"
         "1) Una frase de cómo viene el día (tranquilo, normal o fuerte) y por qué.\n"
-        "2) Lista de cuántos kg pedir al proveedor por producto (redondea hacia arriba y agrega 10% de margen).\n"
-        "3) Un consejo práctico (personal, promoción o qué preparar desde temprano).\n"
+        "2) Meta: cuántos kg tener listos de cada producto (redondea hacia arriba y agrega 10% de margen).\n"
+        "3) Un consejo práctico (cuánto personal, qué procesar desde el día anterior o qué ofrecer).\n"
         "No inventes productos ni cifras distintas a las que te doy."
     )
     r = bedrock.converse(
