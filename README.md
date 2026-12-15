@@ -5,26 +5,26 @@ Autor: Fernando Becerril Padilla ([@Ferdev49](https://github.com/Ferdev49))
 
 **Demo en línea:** http://copiloto-carnicero-web-153079315768.s3-website.us-east-2.amazonaws.com
 
-> Convierte una predicción de ventas en una instrucción que cualquier carnicero puede seguir:
-> *"Mañana es Nochebuena: pide 40 kg de arrachera, no 8."*
+> Convierte una predicción de ventas en una meta que cualquier carnicero puede seguir:
+> *"Mañana es Nochebuena: ten listos 26 kg de arrachera, no 8."*
 
 ---
 
 ## El problema
 
-En una carnicería de barrio, el dueño decide **cada noche cuánta carne pedirle al proveedor**, y lo hace "a ojo".
+En una distribuidora de carne familiar, que compra y procesa su propio producto, el dueño decide **cada día cuántos kilos tener listos de cada corte**, y lo hace "a ojo".
 
-- Si pide de más, la carne se echa a perder. Es **merma**, dinero tirado.
-- Si pide de menos, en quincena, fin de semana o diciembre **se acaba** y el cliente se va a otra carnicería.
+- Si prepara de más, la carne se queda y se echa a perder. Es **merma**, dinero tirado.
+- Si prepara de menos, en quincena, fin de semana o diciembre **no alcanza** y el cliente se va a otra carnicería.
 
 Un modelo de predicción ayuda, pero un número como `36.5` no le dice nada a quien está detrás del mostrador. Lo que necesita es saber **qué hacer**.
 
-Este proyecto nace de la carnicería de mi familia en el Estado de México, donde trabajo en diciembre.
+Este proyecto nace de la distribuidora de carne de mi familia en el Estado de México, donde trabajo en diciembre.
 
 ## La solución
 
 1. **Amazon SageMaker** entrena un modelo (Gradient Boosting) con 2 años de ventas diarias y predice cuántos kg de cada producto se venderán en una fecha.
-2. **Amazon Bedrock** toma esos números y los convierte en una recomendación en español sencillo: cómo viene el día, cuánto pedir (con 10% de margen) y un consejo práctico.
+2. **Amazon Bedrock** toma esos números y los convierte en una recomendación en español sencillo: cómo viene el día, la meta de kilos a tener listos por producto (con 10% de margen) y un consejo práctico.
 3. El dueño solo elige la fecha en una página web y lee la recomendación.
 
 ## Arquitectura
@@ -52,7 +52,7 @@ flowchart LR
 
 ## El modelo
 
-- **Datos:** 2 años de ventas diarias simuladas de 6 productos, con los patrones reales de una carnicería de barrio: más venta en fin de semana, quincena, diciembre y festivos (más carne para asar el 24 y 31 de diciembre).
+- **Datos:** 2 años de ventas diarias simuladas de 6 productos, con los patrones reales de la distribuidora: más venta en fin de semana, quincena, diciembre y festivos (más carne para asar el 24 y 31 de diciembre).
 - **Variables:** producto, día de la semana, día del mes, mes, quincena, festivo.
 - **Algoritmo:** `GradientBoostingRegressor` dentro de un `Pipeline` de scikit-learn.
 - **Error promedio (MAE):** ~1 kg por producto por día.
